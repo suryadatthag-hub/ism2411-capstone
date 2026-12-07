@@ -22,7 +22,7 @@ from matplotlib.ticker import PercentFormatter, StrMethodFormatter
 import seaborn as sns
 
 
-# 1. LOAD
+
 # Load data relative to this file.
 PROJECT_DIR = Path(__file__).resolve().parent
 DATA_FILE = PROJECT_DIR / "data" / "capstone_finance.csv"
@@ -39,7 +39,7 @@ print(df.describe())
 # 91 credit scores and 128 regions are missing.
 
 
-# 2. CLEAN
+
 # Standardize column names so they are consistent.
 df.columns = df.columns.str.strip().str.lower().str.replace(" ", "_")
 
@@ -95,8 +95,8 @@ print("Clean shape:", df.shape)
 print("Missing values after cleaning:\n", df.isna().sum())
 
 
-# 3. DERIVED COLUMNS
-# Group the credit scores into the defined ranges.
+
+
 score_labels = ["300-599", "600-649", "650-699", "700-749", "750-850"]
 df["credit_band"] = pd.cut(
     df["credit_score"], bins=[300, 600, 650, 700, 750, 851],
@@ -106,7 +106,6 @@ df["credit_band"] = pd.cut(
 # Mark recorded defaults for counting.
 df["is_default"] = df["loan_status"].eq("Default")
 
-# 4. DESCRIPTIVE SUMMARY
 print("\nDescriptive stats (clean):")
 print(df.describe().to_string())
 print("\nLoans by industry:")
@@ -115,7 +114,6 @@ print("Loans without a score (excluded from questions 1 and 3):",
       int(df["credit_score"].isna().sum()))
 sns.set_theme(style="whitegrid")
 
-# 5. BUSINESS QUESTION 1
 # What is the default rate across credit scores? What is the difference between the lowest and highest default rates?
 # Default rate (%) = defaults / total loans in each score group * 100.
 score_grp = df.groupby("credit_band", observed=False)
@@ -140,7 +138,6 @@ plt.close(fig)
 # Result: Scores 300-599 had a 27.34% default rate,
 # compared with 3.30% for scores 750-850.
 
-# 6. BUSINESS QUESTION 2
 # What are the highest and lowest net profit per $100 lent by industry (after considering the difference in total amount lent)?
 # Determine net profit per $100 loaned using the total for each industry.
 ind_profit = df.groupby("industry").agg(
@@ -167,7 +164,6 @@ plt.close(fig)
 # Result: Technology made $3.21 per $100 loaned,
 # while Restaurants lost $6.58 per $100 loaned.
 
-# 7. BUSINESS QUESTION 3
 # Do the higher interest rates quoted to lower credit scores correspond with positive net profit per $100 lent or do lower credit scores show a loss?
 # Compare the average quoted annual rate to net profit per $100 loaned.
 # Profit to date is not an annual return; payment and cost data are missing.
@@ -202,5 +198,5 @@ plt.close(fig)
 # but lost $5.43 per $100 loaned; that loss is recorded to date,
 # not an annual return.
 
-# 8. SAVE CLEAN DATA
+
 df.to_csv(PROJECT_DIR / "data" / "clean_data.csv", index=False)
